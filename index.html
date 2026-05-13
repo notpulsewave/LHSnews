@@ -57,7 +57,8 @@
     font-size: 1.2rem;
   }
 
-  .news-card img {
+  .news-card img,
+  .news-card video {
     width: 100%;
     border-radius: 0.5rem;
     margin: 0.6rem 0;
@@ -86,7 +87,6 @@
     background: #020617;
   }
 
-  /* Mobile tweaks */
   @media (max-width: 600px) {
     header h1 { font-size: 1.4rem; }
     .news-card h2 { font-size: 1.05rem; }
@@ -111,26 +111,30 @@
 <script>
   // ---------------------------------------------------
   // EDIT YOUR NEWS ARTICLES HERE
-  // Add photos by placing them next to this HTML file.
+  // Add photos or videos by placing them next to this file.
+  // Use ONLY ONE: photo OR video.
   // ---------------------------------------------------
   const articles = [
     {
       title: "Welcome to LHS Chromebook News",
       date: "2026-05-13",
-      photo: "", // optional
-      description: "This news page runs entirely on your Chromebook. Add photos by placing them next to this file."
+      photo: "",     // optional
+      video: "",     // optional
+      description: "This news page now supports photos OR videos. Add files next to this HTML file."
     },
     {
       title: "New Basketball Hoops Installed",
       date: "2026-05-14",
-      photo: "hoops.jpg", // put hoops.jpg in same folder
-      description: "The school has installed two new hoops near the oval. Students are already enjoying them."
+      photo: "hoops.jpg",
+      video: "",
+      description: "Students are already enjoying the new hoops near the oval."
     },
     {
-      title: "Canteen Menu Update",
+      title: "Sports Day Highlights",
       date: "2026-05-20",
-      photo: "", // no photo
-      description: "The canteen has added new vegetarian options and snacks."
+      photo: "",
+      video: "sportsday.mp4",
+      description: "A quick look at the best moments from Sports Day."
     }
   ];
 
@@ -164,13 +168,24 @@
       card.appendChild(title);
       card.appendChild(meta);
 
-      if (a.photo) {
+      // PHOTO (if provided)
+      if (a.photo && !a.video) {
         const img = document.createElement("img");
         img.src = a.photo;
         img.alt = a.title;
         card.appendChild(img);
       }
 
+      // VIDEO (if provided)
+      if (a.video && !a.photo) {
+        const vid = document.createElement("video");
+        vid.src = a.video;
+        vid.controls = true;
+        vid.playsInline = true;
+        card.appendChild(vid);
+      }
+
+      // DESCRIPTION
       if (a.description) {
         const desc = document.createElement("p");
         desc.textContent = a.description;
