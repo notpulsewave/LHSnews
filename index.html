@@ -38,45 +38,31 @@
     padding: 0 1rem;
   }
 
-  #filters {
-    display: flex;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
-    flex-wrap: wrap;
-  }
-
-  #filters input,
-  #filters select {
-    flex: 1;
-    min-width: 150px;
-    padding: 0.5rem 0.7rem;
-    border-radius: 999px;
-    border: 1px solid #1f2937;
-    background: #020617;
-    color: #e5e7eb;
-  }
-
-  #filters input::placeholder {
-    color: #6b7280;
-  }
-
   #newsList {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 1rem;
   }
 
   .news-card {
     background: #020617;
     border-radius: 0.75rem;
-    padding: 0.9rem 1rem;
+    padding: 1rem;
     border: 1px solid #1f2937;
     box-shadow: 0 8px 20px rgba(0,0,0,0.35);
   }
 
   .news-card h2 {
-    margin: 0 0 0.25rem;
-    font-size: 1.1rem;
+    margin: 0 0 0.4rem;
+    font-size: 1.2rem;
+  }
+
+  .news-card img {
+    width: 100%;
+    border-radius: 0.5rem;
+    margin: 0.6rem 0;
+    object-fit: cover;
+    max-height: 350px;
   }
 
   .meta {
@@ -99,6 +85,12 @@
     border-top: 1px solid #1f2937;
     background: #020617;
   }
+
+  /* Mobile tweaks */
+  @media (max-width: 600px) {
+    header h1 { font-size: 1.4rem; }
+    .news-card h2 { font-size: 1.05rem; }
+  }
 </style>
 </head>
 
@@ -109,13 +101,6 @@
 </header>
 
 <main>
-  <section id="filters">
-    <input id="searchInput" type="text" placeholder="Search news...">
-    <select id="categoryFilter">
-      <option value="">All categories</option>
-    </select>
-  </section>
-
   <section id="newsList"></section>
 </main>
 
@@ -124,102 +109,78 @@
 </footer>
 
 <script>
-  // -----------------------------
+  // ---------------------------------------------------
   // EDIT YOUR NEWS ARTICLES HERE
-  // -----------------------------
+  // Add photos by placing them next to this HTML file.
+  // ---------------------------------------------------
   const articles = [
     {
-      id: 1,
       title: "Welcome to LHS Chromebook News",
       date: "2026-05-13",
-      category: "Announcements",
-      body: "This news page runs entirely on your Chromebook. Edit the articles array to add new stories."
+      photo: "", // optional
+      description: "This news page runs entirely on your Chromebook. Add photos by placing them next to this file."
     },
     {
-      id: 2,
-      title: "Library Quiet Zone",
+      title: "New Basketball Hoops Installed",
       date: "2026-05-14",
-      category: "School Life",
-      body: "The library is now a quiet zone at lunch on Tuesdays and Thursdays."
+      photo: "hoops.jpg", // put hoops.jpg in same folder
+      description: "The school has installed two new hoops near the oval. Students are already enjoying them."
     },
     {
-      id: 3,
-      title: "Sports Day Sign-ups",
+      title: "Canteen Menu Update",
       date: "2026-05-20",
-      category: "Sports",
-      body: "Sign up for Sports Day events at the front office. Forms close next Friday."
+      photo: "", // no photo
+      description: "The canteen has added new vegetarian options and snacks."
     }
   ];
 
-  // -----------------------------
-  // APP LOGIC
-  // -----------------------------
+  // ---------------------------------------------------
+  // RENDERING LOGIC
+  // ---------------------------------------------------
   const newsList = document.getElementById("newsList");
-  const searchInput = document.getElementById("searchInput");
-  const categoryFilter = document.getElementById("categoryFilter");
-
-  function renderCategoryOptions() {
-    const categories = [...new Set(articles.map(a => a.category))];
-    categories.sort();
-    categories.forEach(cat => {
-      const opt = document.createElement("option");
-      opt.value = cat;
-      opt.textContent = cat;
-      categoryFilter.appendChild(opt);
-    });
-  }
 
   function renderArticles() {
-    const search = searchInput.value.toLowerCase().trim();
-    const category = categoryFilter.value;
-
     newsList.innerHTML = "";
 
-    const filtered = articles.filter(a => {
-      const matchesSearch =
-        !search ||
-        a.title.toLowerCase().includes(search) ||
-        a.body.toLowerCase().includes(search);
-
-      const matchesCategory = !category || a.category === category;
-
-      return matchesSearch && matchesCategory;
-    });
-
-    if (filtered.length === 0) {
+    if (articles.length === 0) {
       const empty = document.createElement("p");
       empty.className = "empty";
-      empty.textContent = "No news found.";
+      empty.textContent = "No news yet.";
       newsList.appendChild(empty);
       return;
     }
 
-    filtered.forEach(article => {
+    articles.forEach(a => {
       const card = document.createElement("article");
       card.className = "news-card";
 
       const title = document.createElement("h2");
-      title.textContent = article.title;
+      title.textContent = a.title;
 
       const meta = document.createElement("div");
       meta.className = "meta";
-      meta.textContent = `${article.date} • ${article.category}`;
-
-      const body = document.createElement("p");
-      body.textContent = article.body;
+      meta.textContent = a.date;
 
       card.appendChild(title);
       card.appendChild(meta);
-      card.appendChild(body);
+
+      if (a.photo) {
+        const img = document.createElement("img");
+        img.src = a.photo;
+        img.alt = a.title;
+        card.appendChild(img);
+      }
+
+      if (a.description) {
+        const desc = document.createElement("p");
+        desc.textContent = a.description;
+        card.appendChild(desc);
+      }
 
       newsList.appendChild(card);
     });
   }
 
-  searchInput.addEventListener("input", renderArticles);
-  categoryFilter.addEventListener("change", renderArticles);
-
-  renderCategoryOptions();
   renderArticles();
 </script>
 
